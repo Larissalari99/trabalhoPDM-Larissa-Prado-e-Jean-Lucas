@@ -1,0 +1,2 @@
+Estudantes Larissa Prado e Jean Lucas. - Info 5b.
+Nós criamos um aplicativo que registra foto de plantas e te permite adicionar observações a ela, como quantas vezes ao dia dar água, qual o melhor ambiente pra ela e etc. 
