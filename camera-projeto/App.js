@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View, Text, TextInput, Button, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import * as MediaLibrary from 'expo-media-library'; // Importação exigida no slide!
 import { createTable, addPlanta, getPlantas, deletePlanta } from './database';
 import PlantaCard from './PlantaCard';
 
@@ -30,6 +31,17 @@ export default function App() {
     setPlantas(dados);
   };
 
+  
+  const salvarFotoNaGaleria = async (photo) => {
+    const { status } = await MediaLibrary.requestPermissionsAsync();
+    if (status === 'granted') {
+      await MediaLibrary.createAssetAsync(photo.uri);
+      console.log('Foto salva na galeria com sucesso!');
+    } else {
+      console.log('Permissão negada para salvar na galeria do dispositivo.');
+    }
+  };
+
   const handleSalvar = async () => {
     if (!nomePlanta.trim()) {
       alert("Por favor, insira o nome da planta.");
@@ -41,6 +53,9 @@ export default function App() {
       if (cameraRef) {
         const photo = await cameraRef.takePictureAsync();
         fotoUri = photo.uri;
+        
+
+        await salvarFotoNaGaleria(photo);
       }
 
       await addPlanta(nomePlanta, descricao, fotoUri);
@@ -77,7 +92,6 @@ export default function App() {
   }
 
   return (
-    // Fundo alterado para um tom sutil "Mint Cream" (verde/cinza bem clarinho botânico)
     <View style={{ backgroundColor: "#f0f4f1", flex: 1, paddingHorizontal: 15 }}>
       
       <Text style={{ textAlign: "center", fontWeight: "bold", marginTop: 50, fontSize: 24, color: "#1e332a" }}>
@@ -87,7 +101,6 @@ export default function App() {
         Catálogo Digital de Plantas
       </Text>
       
-      {/* Container do Visor da Câmera com detalhes em verde escuro */}
       <View style={{ width: '100%', height: 180, marginBottom: 15, borderRadius: 12, overflow: 'hidden', borderWidth: 2, borderColor: "#2d4a3e", backgroundColor: '#000' }}>
         <CameraView
           style={{ flex: 1 }}
@@ -105,7 +118,6 @@ export default function App() {
         </CameraView>
       </View>
 
-      {/* Campo: Nome da Planta (Borda ganha tom verde suave ao focar) */}
       <TextInput 
         placeholder="Nome ou Espécie da planta" 
         value={nomePlanta} 
@@ -123,7 +135,6 @@ export default function App() {
         }} 
       />
 
-      {/* Campo: Descrição */}
       <TextInput 
         placeholder="Descrição do ambiente / observações" 
         value={descricao} 
@@ -141,7 +152,6 @@ export default function App() {
         }} 
       />
 
-      {/* Botão de salvar customizado para ser um lindo retângulo verde floresta */}
       <TouchableOpacity 
         onPress={handleSalvar}
         style={{
@@ -157,7 +167,7 @@ export default function App() {
         }}
       >
         <Text style={{ color: "#ffffff", fontSize: 16, fontWeight: "bold" }}>
-           Tirar Foto e Salvar Planta
+          📸 Tirar Foto e Salvar Planta
         </Text>
       </TouchableOpacity>
 
@@ -165,7 +175,6 @@ export default function App() {
         Suas plantas catalogadas:
       </Text>
 
-      {/* Lista de exibição dos cards */}
       <FlatList
         data={plantas}
         renderItem={({ item }) => <PlantaCard item={item} onDelete={handleExcluir} />}
